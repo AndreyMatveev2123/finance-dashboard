@@ -69,7 +69,7 @@ class FinanceServiceTest {
     void shouldCalculateBalance() {
 
         assertEquals(
-                new BigDecimal("55001"),
+                new BigDecimal("55000"),
                 service.calculateBalance(transactions)
         );
     }
