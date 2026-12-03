@@ -1,0 +1,38 @@
+[
+    {
+        "description": "Месячная зарплата",
+        "category": "Зарплата",
+        "amount": 100000,
+        "type": "INCOME"
+    },
+    {
+        "description": "Аренда квартиры",
+        "category": "Квартира",
+        "amount": 25000,
+        "type": "EXPENSE"
+    },
+    {
+        "description": "Бакалейные товары",
+        "category": "Еда",
+        "amount": 15000,
+        "type": "EXPENSE"
+    },
+    {
+        "description": "Кино и игры",
+        "category": "Развлечения",
+        "amount": 8000,
+        "type": "EXPENSE"
+    },
+    {
+        "description": "Общественный транспорт",
+        "category": "Транспорт",
+        "amount": 4500,
+        "type": "EXPENSE"
+    },
+    {
+        "description": "Прочие расходы",
+        "category": "Прочее",
+        "amount": 2000,
+        "type": "EXPENSE"
+    }
+]

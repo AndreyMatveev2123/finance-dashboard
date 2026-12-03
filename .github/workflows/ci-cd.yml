@@ -1,0 +1,89 @@
+name: Finance Dashboard CI/CD
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  build-and-test:
+    name: Build and Test
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Set Up Java 17 and Maven Cache
+        uses: actions/setup-java@v5
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Build and Run Tests
+        run: ./mvnw -B clean package
+
+      - name: Generate HTML Dashboard
+        run: java -jar target/finance-dashboard-1.0.0.jar
+
+      - name: Verify Build Results
+        run: |
+          ls -lh target/*.jar
+          ls -lh target/site/
+          test -s target/finance-dashboard-1.0.0.jar
+          test -s target/site/index.html
+
+      - name: Upload JAR Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: finance-dashboard-jar
+          path: target/finance-dashboard-1.0.0.jar
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload Test Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-test-reports
+          path: target/surefire-reports/
+          retention-days: 30
+
+      - name: Upload GitHub Pages Artifact
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: target/site/
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build-and-test
+
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+
+    runs-on: ubuntu-latest
+
+    permissions:
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+
+    steps:
+
+      - name: Deploy Dashboard
+        id: deployment
+        uses: actions/deploy-pages@v4
